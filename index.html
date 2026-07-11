@@ -338,7 +338,7 @@
     </footer>
 
     <script>
-        const SCRIPT_URL = "YOUR_DEPLOYED_WEB_APP_URL_HERE";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGK2XPHe-UWcvcI-UaU-mIiairx6deGzlCyrzDro9IhQSTpVyOF0o_SGhcaMSd3xRzUQ/exec";
 
         function scrollToSection(id) {
             const element = document.getElementById(id);
@@ -630,7 +630,7 @@
             hideError();
 
             if (task.isFinal) {
-                if (SCRIPT_URL === "" || SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbyGK2XPHe-UWcvcI-UaU-mIiairx6deGzlCyrzDro9IhQSTpVyOF0o_SGhcaMSd3xRzUQ/exec")) {
+                if (SCRIPT_URL === "" || SCRIPT_URL.includes("YOUR_DEPLOYED")) {
                     showError("Google Script URL not configured properly.");
                     return;
                 }
