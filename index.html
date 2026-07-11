@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MOCHiHOOD NFT Collection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --font-heading: 'Press Start 2P', monospace;
+            --font-body: 'VT323', monospace;
+        }
+        body {
+            background-color: #DFFF00;
+            color: #0A0A0A;
+            overflow-x: hidden;
+            width: 100vw;
+            -webkit-text-size-adjust: 100%;
+        }
+        .font-pixel { font-family: var(--font-heading); }
+        .font-pixel-body { font-family: var(--font-body); }
+        
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .pixel-border {
+            border: 3px solid #0A0A0A;
+            box-shadow: 0 0 0 3px #DFFF00, inset 0 0 0 1px #0A0A0A;
+            border-radius: 0px !important;
+        }
+        .pixel-border-pink {
+            border: 3px solid #0A0A0A;
+            box-shadow: 0 0 0 3px #FFC0CB, inset 0 0 0 1px #0A0A0A;
+            border-radius: 0px !important;
+        }
+        .xp-fill {
+            background: repeating-linear-gradient(90deg, #DFFF00 0px, #DFFF00 8px, #b8e600 8px, #b8e600 10px);
+        }
+        .pixel-glow {
+            animation: pixelPulse 2s ease-in-out infinite;
+        }
+        @keyframes pixelPulse {
+            0%, 100% { box-shadow: 0 0 0 3px #0A0A0A, 0 0 20px rgba(223, 255, 0, 0.6); }
+            50% { box-shadow: 0 0 0 3px #0A0A0A, 0 0 40px rgba(223, 255, 0, 1); }
+        }
+        .sprite-hover:hover {
+            animation: spriteJitter 0.15s steps(2) infinite;
+        }
+        @keyframes spriteJitter {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(2px, -2px); }
+            50% { transform: translate(-2px, 2px); }
+            75% { transform: translate(2px, 2px); }
+            100% { transform: translate(-2px, -2px); }
+        }
+        .marquee-container {
+            display: flex;
+            overflow: hidden;
+            width: 100%;
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 30s linear infinite;
+        }
+        .marquee-container:hover .marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        input, button, select, textarea {
+            border-radius: 0px !important;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="crt-overlay"></div>
+
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#DFFF00] border-b-4 border-[#0A0A0A] px-4 py-3 md:px-8 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <img src="https://i.ibb.co.com/8LmwpYSv/Mochi.png" alt="Logo" class="w-8 h-8 object-contain">
+            <span class="font-pixel text-[#0A0A0A] text-xs md:text-sm tracking-wider">MOCHiHOOD</span>
+        </div>
+        <div class="hidden md:flex items-center gap-6">
+            <button onclick="scrollToSection('home')" class="font-pixel text-[#0A0A0A] text-[10px] hover:text-[#FFC0CB] sprite-hover">HOME</button>
+            <button onclick="scrollToSection('gallery')" class="font-pixel text-[#0A0A0A] text-[10px] hover:text-[#FFC0CB] sprite-hover">GALLERY</button>
+            <button onclick="scrollToSection('about')" class="font-pixel text-[#0A0A0A] text-[10px] hover:text-[#FFC0CB] sprite-hover">ABOUT</button>
+            <button onclick="scrollToSection('pricing')" class="font-pixel text-[#0A0A0A] text-[10px] hover:text-[#FFC0CB] sprite-hover">PRICING</button>
+            <button onclick="scrollToSection('roadmap')" class="font-pixel text-[#0A0A0A] text-[10px] hover:text-[#FFC0CB] sprite-hover">ROADMAP</button>
+            <button onclick="scrollToSection('whitelist')" class="font-pixel text-[#0A0A0A] text-[10px] hover:text-[#FFC0CB] sprite-hover">WHITELIST</button>
+            <button onclick="scrollToSection('faq')" class="font-pixel text-[#0A0A0A] text-[10px] hover:text-[#FFC0CB] sprite-hover">FAQ</button>
+            <a href="https://x.com/MOCHiH00D" target="_blank" rel="noopener noreferrer" class="font-pixel text-[10px] bg-[#0A0A0A] text-[#DFFF00] px-4 py-2 border-2 border-[#0A0A0A] hover:bg-[#FFC0CB] hover:text-[#0A0A0A] transition-colors">FOLLOW X</a>
+        </div>
+        <button onclick="toggleMobileMenu()" class="md:hidden text-[#0A0A0A]">
+            <i data-lucide="menu" class="w-7 h-7 stroke-[3]"></i>
+        </button>
+    </nav>
+
+    <div id="mobileMenu" class="fixed inset-0 z-[100] hidden flex justify-end">
+        <div onclick="toggleMobileMenu()" class="absolute inset-0 bg-black/60"></div>
+        <div class="relative w-72 bg-[#0A0A0A] h-full flex flex-col border-l-4 border-[#DFFF00]">
+            <div class="flex items-center justify-between px-5 py-4 border-b-2 border-[#DFFF00]/30">
+                <span class="font-pixel text-[#DFFF00] text-xs">MENU</span>
+                <button onclick="toggleMobileMenu()" class="text-[#DFFF00]"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="flex flex-col py-4">
+                <button onclick="scrollToSection('home'); toggleMobileMenu();" class="font-pixel text-white/95 text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/10 hover:text-[#DFFF00] border-b border-white/5">HOME</button>
+                <button onclick="scrollToSection('gallery'); toggleMobileMenu();" class="font-pixel text-white/95 text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/10 hover:text-[#DFFF00] border-b border-white/5">GALLERY</button>
+                <button onclick="scrollToSection('about'); toggleMobileMenu();" class="font-pixel text-white/95 text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/10 hover:text-[#DFFF00] border-b border-white/5">ABOUT</button>
+                <button onclick="scrollToSection('pricing'); toggleMobileMenu();" class="font-pixel text-white/95 text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/10 hover:text-[#DFFF00] border-b border-white/5">PRICING</button>
+                <button onclick="scrollToSection('roadmap'); toggleMobileMenu();" class="font-pixel text-white/95 text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/10 hover:text-[#DFFF00] border-b border-white/5">ROADMAP</button>
+                <button onclick="scrollToSection('whitelist'); toggleMobileMenu();" class="font-pixel text-white/95 text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/10 hover:text-[#DFFF00] border-b border-white/5">WHITELIST</button>
+                <button onclick="scrollToSection('faq'); toggleMobileMenu();" class="font-pixel text-white/95 text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/10 hover:text-[#DFFF00] border-b border-white/5">FAQ</button>
+                <a href="https://x.com/MOCHiH00D" target="_blank" rel="noopener noreferrer" class="font-pixel text-[#DFFF00] text-xs text-left px-6 py-4 hover:bg-[#DFFF00]/20">FOLLOW X &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <section id="home" class="pt-24 pb-16 px-4 max-w-6xl mx-auto flex flex-col items-center text-center">
+        <div class="flex items-center justify-center gap-2 mb-6">
+            <span class="w-3 h-3 bg-[#0A0A0A] inline-block"></span>
+            <span class="font-pixel text-[#0A0A0A] text-[9px] md:text-[10px] tracking-widest uppercase">Minting on OpenSea &middot; @MOCHiH00D</span>
+        </div>
+        
+        <div class="pixel-border bg-white/20 p-4 md:p-6 mb-6">
+            <img src="https://i.ibb.co.com/8LmwpYSv/Mochi.png" alt="MOCHiHOOD Character" class="w-56 h-56 md:w-72 md:h-72 object-contain sprite-hover">
+        </div>
+
+        <h1 class="font-pixel text-[#0A0A0A] text-2xl md:text-4xl tracking-wider mb-2">MOCHiHOOD</h1>
+        <p class="font-pixel-body text-[#0A0A0A]/80 text-xl md:text-2xl italic mb-2">Cute NFT Collection</p>
+        <p class="font-pixel-body text-[#0A0A0A]/70 text-lg md:text-xl max-w-xl mx-auto leading-relaxed mb-8">10,000 unique magical fantasy characters on the Robinhood blockchain</p>
+
+        <div class="flex justify-center gap-2 md:gap-4 mb-8 max-w-full overflow-hidden">
+            <div class="bg-[#0A0A0A] px-2 py-3 md:px-5 md:py-4 border-2 border-[#0A0A0A] min-w-[65px] md:min-w-[85px]">
+                <span id="days" class="font-pixel text-[#DFFF00] text-lg md:text-2xl block">00</span>
+                <span class="font-pixel text-[#DFFF00]/60 text-[8px] mt-1 block">DAYS</span>
+            </div>
+            <div class="bg-[#0A0A0A] px-2 py-3 md:px-5 md:py-4 border-2 border-[#0A0A0A] min-w-[65px] md:min-w-[85px]">
+                <span id="hours" class="font-pixel text-[#DFFF00] text-lg md:text-2xl block">00</span>
+                <span class="font-pixel text-[#DFFF00]/60 text-[8px] mt-1 block">HRS</span>
+            </div>
+            <div class="bg-[#0A0A0A] px-2 py-3 md:px-5 md:py-4 border-2 border-[#0A0A0A] min-w-[65px] md:min-w-[85px]">
+                <span id="minutes" class="font-pixel text-[#DFFF00] text-lg md:text-2xl block">00</span>
+                <span class="font-pixel text-[#DFFF00]/60 text-[8px] mt-1 block">MIN</span>
+            </div>
+            <div class="bg-[#0A0A0A] px-2 py-3 md:px-5 md:py-4 border-2 border-[#0A0A0A] min-w-[65px] md:min-w-[85px]">
+                <span id="seconds" class="font-pixel text-[#DFFF00] text-lg md:text-2xl block">00</span>
+                <span class="font-pixel text-[#DFFF00]/60 text-[8px] mt-1 block">SEC</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 max-w-md w-full mx-auto mb-4">
+            <div class="bg-[#0A0A0A]/90 border-2 border-[#0A0A0A] py-3 px-1">
+                <span class="font-pixel text-[#DFFF00]/60 text-[7px] md:text-[8px] block mb-1">MINT PRICE</span>
+                <span class="font-pixel text-[#DFFF00] text-[9px] md:text-xs block">TBA</span>
+            </div>
+            <div class="bg-[#0A0A0A]/90 border-2 border-[#0A0A0A] py-3 px-1">
+                <span class="font-pixel text-[#DFFF00]/60 text-[7px] md:text-[8px] block mb-1">SUPPLY</span>
+                <span class="font-pixel text-[#DFFF00] text-[9px] md:text-xs block">10,000</span>
+            </div>
+            <div class="bg-[#0A0A0A]/90 border-2 border-[#0A0A0A] py-3 px-1">
+                <span class="font-pixel text-[#DFFF00]/60 text-[7px] md:text-[8px] block mb-1">CHAIN</span>
+                <span class="font-pixel text-[#DFFF00] text-[9px] md:text-xs block">Robinhood</span>
+            </div>
+        </div>
+
+        <div class="bg-[#0A0A0A]/90 border-2 border-[#0A0A0A] py-3 px-6 max-w-md w-full mx-auto mb-6">
+            <span class="font-pixel text-[#DFFF00]/60 text-[7px] md:text-[8px] block mb-1">LAUNCHPAD</span>
+            <span class="font-pixel text-[#DFFF00] text-[9px] md:text-xs block">OpenSea</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md justify-center mb-4">
+            <button onclick="scrollToSection('whitelist')" class="pixel-glow font-pixel text-xs bg-[#0A0A0A] text-[#DFFF00] px-6 py-4 border-2 border-[#0A0A0A] hover:bg-[#FFC0CB] hover:text-[#0A0A0A] transition-colors w-full sm:w-auto">★ ACCESS WHITELIST ★</button>
+            <button onclick="scrollToSection('whitelist')" class="font-pixel text-[10px] bg-[#FFC0CB] text-[#0A0A0A] px-6 py-4 border-2 border-[#0A0A0A] hover:bg-[#E0B0FF] transition-colors w-full sm:w-auto">VIEW TASKS</button>
+        </div>
+        <span class="font-pixel text-[#0A0A0A]/60 text-[8px]">MINT: 20 JULY 2026 &middot; 13:00 UTC</span>
+    </section>
+
+    <section id="gallery" class="bg-[#0A0A0A] py-16 overflow-hidden w-full">
+        <div class="max-w-6xl mx-auto px-4 mb-8 text-center">
+            <span class="font-pixel text-[#DFFF00]/50 text-[9px] tracking-[0.3em] block mb-3">THE COLLECTION</span>
+            <h2 class="font-pixel text-white text-lg md:text-2xl mb-2">Some Of MOCHiHOOD</h2>
+        </div>
+
+        <div class="marquee-container">
+            <div class="marquee-track gap-6 py-4" id="marqueeTrack"></div>
+        </div>
+
+        <div class="font-pixel text-white/30 text-[8px] text-center mt-8 tracking-widest">10,000 SUPPLY &middot; MORE REVEALED SOON</div>
+    </section>
+
+    <section id="about" class="py-16 px-4 max-w-5xl mx-auto">
+        <div class="pixel-border bg-white/20 p-6 md:p-10 mb-12 text-center">
+            <span class="font-pixel text-[#0A0A0A]/50 text-[9px] tracking-[0.3em] block mb-4">ABOUT THE PROJECT</span>
+            <h2 class="font-pixel text-[#0A0A0A] text-lg md:text-xl mb-6">MOCHiHOOD</h2>
+            <p class="font-pixel-body text-[#0A0A0A]/80 text-xl md:text-2xl leading-relaxed max-w-2xl mx-auto">MOCHiHOOD is a premium cute NFT collection inspired by magical fantasy characters, built for the Robinhood ecosystem. The collection contains 10,000 unique NFTs generated from layered traits including backgrounds, expressions, companions, accessories, and visual effects. The project focuses on community, creativity, collectibles, and future Web3 utilities.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+            <div class="pixel-border bg-white p-4">
+                <img src="https://i.ibb.co.com/QvrCHMMg/Mochilayer.png" alt="NFT Layers" class="w-full object-contain">
+            </div>
+            <div>
+                <span class="font-pixel text-[#0A0A0A]/50 text-[9px] tracking-[0.3em] block mb-3">LAYER SYSTEM</span>
+                <h3 class="font-pixel text-[#0A0A0A] text-sm md:text-base mb-6">Every NFT Is Unique</h3>
+                <div class="grid grid-cols-2 gap-2" id="layersGrid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="bg-[#0A0A0A] py-16 px-4">
+        <div class="max-w-4xl mx-auto text-center mb-10">
+            <span class="font-pixel text-[#DFFF00]/50 text-[9px] tracking-[0.3em] block mb-3">MINT PRICING</span>
+            <h2 class="font-pixel text-white text-lg md:text-xl">Choose Your Tier</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto" id="pricingGrid"></div>
+    </section>
+
+    <section id="roadmap" class="py-16 px-4 max-w-6xl mx-auto overflow-hidden">
+        <div class="text-center mb-10">
+            <span class="font-pixel text-[#0A0A0A]/50 text-[9px] tracking-[0.3em] block mb-3">THE JOURNEY</span>
+            <h2 class="font-pixel text-[#0A0A0A] text-lg md:text-xl">Roadmap</h2>
+        </div>
+        <div class="overflow-x-auto pb-4 -mx-4 px-4 no-scrollbar">
+            <div class="flex gap-4 min-w-max py-2" id="roadmapTrack"></div>
+        </div>
+    </section>
+
+    <section id="whitelist" class="bg-[#0A0A0A] py-16 px-4">
+        <div class="max-w-3xl mx-auto text-center mb-10">
+            <span class="font-pixel text-[#DFFF00]/50 text-[9px] tracking-[0.3em] block mb-3">JOIN THE HOOD</span>
+            <h2 class="font-pixel text-white text-lg md:text-xl mb-4">Whitelist</h2>
+            <p class="font-pixel-body text-white/50 text-xl max-w-md mx-auto">Complete all tasks below to secure your spot on the MOCHiHOOD Whitelist. Whitelist holders get FREE minting access.</p>
+        </div>
+
+        <div class="pixel-border bg-[#0A0A0A] p-6 md:p-8 max-w-3xl mx-auto mb-12">
+            <div class="flex justify-between items-center mb-2">
+                <span class="font-pixel text-[#DFFF00]/60 text-[8px]">PROGRESS</span>
+                <span class="font-pixel text-[#DFFF00] text-[8px]" id="staticProgressLabel">0 / 7 TASKS</span>
+            </div>
+            <div class="w-full h-6 bg-[#0A0A0A] border-2 border-[#DFFF00]/30 p-[2px] mb-8">
+                <div class="h-full xp-fill" style="width: 0%"></div>
+            </div>
+            <div class="bg-[#DFFF00]/10 border-2 border-[#DFFF00]/20 p-4 mb-6 text-center">
+                <div class="font-pixel text-[#DFFF00] text-[9px] tracking-wide">★ GTD WHITELIST = FREE MINT ★</div>
+                <div class="font-pixel-body text-white/60 text-lg mt-2">Complete all 7 tasks on X (Twitter) to earn your guaranteed whitelist spot</div>
+            </div>
+            <div class="text-center">
+                <button onclick="scrollToSection('whitelist-tasks')" class="font-pixel text-[10px] bg-[#DFFF00] text-[#0A0A0A] px-8 py-4 border-2 border-[#0A0A0A] pixel-glow hover:bg-[#FFC0CB] transition-colors">START TASKS &rarr;</button>
+            </div>
+        </div>
+
+        <div id="whitelist-tasks" class="pt-8 max-w-3xl mx-auto">
+            <div class="text-center mb-8">
+                <span class="font-pixel text-[#DFFF00]/50 text-[9px] tracking-[0.3em] block mb-3">QUEST LOG</span>
+                <h2 class="font-pixel text-white text-lg md:text-xl mb-4">Whitelist Tasks</h2>
+                <p class="font-pixel-body text-white/60 text-lg max-w-md mx-auto">Complete all tasks in order. Each task unlocks the next one. You cannot skip ahead — finish one to proceed.</p>
+            </div>
+
+            <div class="pixel-border bg-[#0A0A0A] p-4 mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-pixel text-[#DFFF00]/60 text-[8px]">XP LEVEL</span>
+                    <span class="font-pixel text-[#DFFF00] text-[8px]" id="liveTaskLabel">0 / 7</span>
+                </div>
+                <div class="w-full h-6 bg-[#0A0A0A] border-2 border-[#DFFF00]/30 p-[2px] overflow-hidden">
+                    <div id="taskProgressBar" class="h-full xp-fill transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="errorBox" class="bg-red-600 border-3 border-[#0A0A0A] p-3 mb-6 hidden">
+                <p id="errorText" class="font-pixel text-white text-[8px] text-center"></p>
+            </div>
+
+            <div class="space-y-3" id="taskListContainer"></div>
+
+            <div id="successBox" class="pixel-border bg-[#0A0A0A] p-6 mt-8 text-center hidden">
+                <div class="text-3xl mb-3">🎉</div>
+                <h3 class="font-pixel text-[#DFFF00] text-sm mb-3">CONGRATULATIONS!</h3>
+                <p id="successText" class="font-pixel-body text-white/70 text-xl"></p>
+            </div>
+
+            <div id="lockNotice" class="font-pixel text-white/40 text-[7px] text-center mt-8">🔒 WALLET ADDRESS SUBMISSION LOCKED UNTIL ALL TASKS COMPLETE</div>
+        </div>
+    </section>
+
+    <section id="faq" class="bg-[#0A0A0A] py-16 px-4">
+        <div class="max-w-3xl mx-auto text-center mb-10">
+            <span class="font-pixel text-[#DFFF00]/50 text-[9px] tracking-[0.3em] block mb-3">HELP DESK</span>
+            <h2 class="font-pixel text-white text-lg md:text-xl">FAQ</h2>
+        </div>
+        <div class="space-y-3 max-w-3xl mx-auto" id="faqContainer"></div>
+    </section>
+
+    <footer class="bg-[#0A0A0A] border-t-4 border-[#DFFF00] py-10 px-4">
+        <div class="max-w-5xl mx-auto">
+            <div class="pixel-border bg-black/50 p-4 mb-8">
+                <div class="flex items-center gap-2 mb-3 pb-2 border-b border-[#DFFF00]/20">
+                    <span class="w-2 h-2 bg-red-500 inline-block"></span>
+                    <span class="w-2 h-2 bg-yellow-500 inline-block"></span>
+                    <span class="w-2 h-2 bg-green-500 inline-block"></span>
+                    <span class="font-pixel text-[#DFFF00]/40 text-[7px] ml-2">LIVE FEED</span>
+                </div>
+                <div class="space-y-1 min-h-[120px]" id="liveFeedContainer"></div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <img src="https://i.ibb.co.com/8LmwpYSv/Mochi.png" alt="Logo" class="w-8 h-8 object-contain">
+                    <span class="font-pixel text-[#DFFF00] text-[10px]">MOCHiHOOD</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="https://x.com/MOCHiH00D" target="_blank" rel="noopener noreferrer" class="font-pixel text-white/50 text-[8px] hover:text-[#DFFF00] transition-colors">X (TWITTER)</a>
+                    <span class="text-white/20">|</span>
+                    <span class="font-pixel text-white/50 text-[8px]">OPENSEA</span>
+                </div>
+                <span class="font-pixel text-white/30 text-[7px]">&copy; 2026 MOCHiHOOD. ALL RIGHTS RESERVED.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgEjafDbFt8nva3Bpe1bYXcHAZ3M_muO4YuT2MJoEZtN1RKRW8djaRt57O_IPbmbebqA/exec";
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function initCountdown() {
+            const targetDate = new Date('2026-07-20T13:00:00Z').getTime();
+            
+            setInterval(() => {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+                
+                if (distance < 0) {
+                    document.getElementById('days').innerText = "00";
+                    document.getElementById('hours').innerText = "00";
+                    document.getElementById('minutes').innerText = "00";
+                    document.getElementById('seconds').innerText = "00";
+                    return;
+                }
+                
+                const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                document.getElementById('days').innerText = String(d).padStart(2, '0');
+                document.getElementById('hours').innerText = String(h).padStart(2, '0');
+                document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+                document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+            }, 1000);
+        }
+
+        const NFTS = [
+            { name: "MOCHi #1", src: "https://i.ibb.co.com/yBd3pNN5/Mochi1.jpg" },
+            { name: "MOCHi #2", src: "https://i.ibb.co.com/1tSFSr96/M2.jpg" },
+            { name: "MOCHi #3", src: "https://i.ibb.co.com/F4zyHnGp/M3.jpg" },
+            { name: "MOCHi #4", src: "https://i.ibb.co.com/4ZxH8FpP/M4.jpg" },
+            { name: "MOCHi #5", src: "https://i.ibb.co.com/s9F5pqkL/M5.jpg" }
+        ];
+
+        function initGallery() {
+            const track = document.getElementById('marqueeTrack');
+            const fullList = [...NFTS, ...NFTS, ...NFTS, ...NFTS];
+            
+            fullList.forEach(nft => {
+                const card = document.createElement('div');
+                card.className = "flex-shrink-0 w-48 md:w-56 group";
+                card.innerHTML = `
+                    <div class="pixel-border-pink bg-white p-2 transition-all group-hover:scale-105 group-hover:rotate-1">
+                        <img src="${nft.src}" alt="${nft.name}" class="w-full h-48 md:h-56 object-cover" loading="lazy">
+                        <div class="font-pixel text-[#0A0A0A] text-[9px] text-center mt-3 opacity-70 group-hover:opacity-100 transition-opacity">${nft.name}</div>
+                    </div>
+                `;
+                track.appendChild(card);
+            });
+        }
+
+        const LAYERS = [
+            "Background", "Body", "Expression", "Eyes",
+            "Accessories", "Companion", "Effects", "Special Traits"
+        ];
+
+        function initLayers() {
+            const container = document.getElementById('layersGrid');
+            LAYERS.forEach((layer, index) => {
+                const num = String(index + 1).padStart(2, '0');
+                const box = document.createElement('div');
+                box.className = "bg-[#0A0A0A] border-2 border-[#0A0A0A] px-3 py-2 flex items-center gap-2";
+                box.innerHTML = `
+                    <span class="font-pixel text-[#DFFF00]/50 text-[8px]">${num}</span>
+                    <span class="font-pixel text-[#DFFF00] text-[8px] md:text-[9px] uppercase">${layer}</span>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        const TIERS = [
+            { name: "GTD", price: "FREE", bg: "bg-[#DFFF00]", desc: "Guaranteed Whitelist" },
+            { name: "FCFS", price: "0.0003 ETH", bg: "bg-[#FFC0CB]", desc: "First Come First Serve" },
+            { name: "PUBLIC", price: "0.0005 ETH", bg: "bg-[#E0B0FF]", desc: "Public Mint" }
+        ];
+
+        function initPricing() {
+            const container = document.getElementById('pricingGrid');
+            TIERS.forEach(tier => {
+                const card = document.createElement('div');
+                card.className = "pixel-border bg-[#0A0A0A] p-6 text-center group hover:scale-105 transition-transform";
+                card.innerHTML = `
+                    <div class="${tier.bg} text-[#0A0A0A] font-pixel text-[10px] px-4 py-2 inline-block mb-4 border-2 border-[#0A0A0A]">${tier.name}</div>
+                    <div class="font-pixel text-white text-base md:text-lg mb-2">${tier.price}</div>
+                    <div class="font-pixel-body text-white/50 text-lg">${tier.desc}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        const PHASES = [
+            { title: "Community Building", icon: "🏠" },
+            { title: "Whitelist Campaign", icon: "📋" },
+            { title: "Mint", icon: "⚡" },
+            { title: "OpenSea Listing", icon: "🚀" },
+            { title: "Community Rewards", icon: "🎁" },
+            { title: "Mini Games", icon: "🎮" },
+            { title: "Future Expansion", icon: "🌐" }
+        ];
+
+        function initRoadmap() {
+            const track = document.getElementById('roadmapTrack');
+            PHASES.forEach((phase, index) => {
+                const card = document.createElement('div');
+                card.className = "relative flex flex-col items-center";
+                
+                let connector = '';
+                if (index < PHASES.length - 1) {
+                    connector = `<div class="absolute top-10 left-[calc(50%+40px)] w-16 h-1 bg-[#0A0A0A]/30 hidden md:block"></div>`;
+                }
+                
+                card.innerHTML = `
+                    ${connector}
+                    <div class="pixel-border bg-white/30 p-5 w-36 md:w-44 text-center hover:bg-white/60 sprite-hover cursor-default transition-colors">
+                        <div class="text-2xl mb-3">${phase.icon}</div>
+                        <div class="font-pixel text-[#0A0A0A]/40 text-[8px] mb-2">PHASE 0${index + 1}</div>
+                        <div class="font-pixel text-[#0A0A0A] text-[9px] md:text-[10px] leading-relaxed uppercase">${phase.title}</div>
+                    </div>
+                `;
+                track.appendChild(card);
+            });
+        }
+
+        const TASKS = [
+            { id: 1, title: "Follow @MOCHiH00D on X", type: "external", link: "https://x.com/MOCHiH00D", label: "FOLLOW" },
+            { id: 2, title: "Submit your X Username", type: "input", key: "xUsername", placeholder: "@your_username", label: "SUBMIT" },
+            { id: 3, title: "Like the Pinned Post", type: "external", link: "https://x.com/MOCHiH00D", label: "LIKE" },
+            { id: 4, title: "Repost the Pinned Post", type: "external", link: "https://x.com/MOCHiH00D", label: "REPOST" },
+            { id: 5, title: "Comment Wallet Address + Tag 3 Friends", type: "external", link: "https://x.com/MOCHiH00D", label: "COMMENT" },
+            { id: 6, title: "Submit your Comment Link", type: "input", key: "commentLink", placeholder: "https://x.com/...", label: "SUBMIT" },
+            { id: 7, title: "Submit your Wallet Address", type: "input", key: "walletAddress", placeholder: "0x...", label: "SUBMIT", isFinal: true }
+        ];
+
+        let taskState = {
+            completed: {},
+            inputValues: { xUsername: "", commentLink: "", walletAddress: "" },
+            submitting: false
+        };
+
+        function isTaskUnlocked(id) {
+            if (id === 1) return true;
+            return !!taskState.completed[id - 1];
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('taskListContainer');
+            container.innerHTML = "";
+            
+            let doneCount = 0;
+            TASKS.forEach(t => { if(taskState.completed[t.id]) doneCount++; });
+            
+            const progress = (doneCount / TASKS.length) * 100;
+            document.getElementById('taskProgressBar').style.width = `${progress}%`;
+            document.getElementById('liveTaskLabel').innerText = `${doneCount} / ${TASKS.length}`;
+
+            TASKS.forEach(task => {
+                const isDone = !!taskState.completed[task.id];
+                const isUnlocked = isTaskUnlocked(task.id);
+                
+                let rowBg = "bg-white/5 opacity-60";
+                if (isDone) rowBg = "bg-[#0A0A0A]";
+                else if (isUnlocked) rowBg = "bg-white/20";
+                
+                let indicatorBg = "bg-white/10";
+                let indicatorContent = `<i data-lucide="lock" class="w-3.5 h-3.5 text-[#0A0A0A]/30"></i>`;
+                
+                if (isDone) {
+                    indicatorBg = "bg-[#DFFF00]";
+                    indicatorContent = `<i data-lucide="check" class="w-4 h-4 text-[#0A0A0A] stroke-[3]"></i>`;
+                } else if (isUnlocked) {
+                    indicatorBg = "bg-white/30";
+                    indicatorContent = `<span class="font-pixel text-[#0A0A0A]/60 text-[9px]">${task.id}</span>`;
+                }
+
+                let titleColor = "text-[#0A0A0A]/40";
+                if (isDone) titleColor = "text-[#DFFF00] line-through";
+                else if (isUnlocked) titleColor = "text-[#0A0A0A]";
+
+                const row = document.createElement('div');
+                row.className = `pixel-border p-4 transition-all ${rowBg}`;
+                
+                let inputHtml = "";
+                if (task.type === "input" && isUnlocked && !isDone) {
+                    inputHtml = `
+                        <input type="text" id="input-${task.id}" value="${taskState.inputValues[task.key] || ''}" 
+                        placeholder="${task.placeholder}" oninput="updateTaskInput(${task.id}, '${task.key}', this.value)"
+                        ${taskState.submitting && task.isFinal ? 'disabled' : ''}
+                        class="w-full mt-3 bg-white/80 border-2 border-[#0A0A0A] px-3 py-2 font-pixel-body text-[#0A0A0A] text-lg placeholder:text-[#0A0A0A]/40 focus:outline-none focus:bg-white">
+                    `;
+                }
+
+                let btnHtml = "";
+                if (task.type === "external") {
+                    let btnClass = "bg-white/10 text-[#0A0A0A]/30 cursor-not-allowed pointer-events-none";
+                    if (isDone) btnClass = "bg-[#DFFF00]/20 text-[#DFFF00]/40 cursor-default";
+                    else if (isUnlocked) btnClass = "bg-[#FFC0CB] text-[#0A0A0A] hover:bg-[#E0B0FF] cursor-pointer";
+                    
+                    btnHtml = `
+                        <a href="${isUnlocked && !isDone ? task.link : 'javascript:void(0)'}" target="_blank" rel="noopener noreferrer"
+                        onclick="handleExternalClick(${task.id})"
+                        class="font-pixel text-[8px] px-3 py-2 border-2 border-[#0A0A0A] flex-shrink-0 transition-colors flex items-center gap-1 ${btnClass}">
+                            ${isDone ? 'DONE' : task.label + ' <i data-lucide="external-link" class="w-2.5 h-2.5"></i>'}
+                        </a>
+                    `;
+                } else {
+                    let btnClass = "bg-white/10 text-[#0A0A0A]/30 cursor-not-allowed";
+                    if (isDone) btnClass = "bg-[#DFFF00]/20 text-[#DFFF00]/40";
+                    else if (isUnlocked) btnClass = "bg-[#DFFF00] text-[#0A0A0A] hover:bg-[#FFC0CB]";
+                    if (taskState.submitting && task.isFinal) btnClass = "cursor-wait opacity-80";
+
+                    btnHtml = `
+                        <button onclick="handleInputSubmit(${task.id})" ${(!isUnlocked || isDone || (taskState.submitting && task.isFinal)) ? 'disabled' : ''}
+                        class="font-pixel text-[8px] px-3 py-2 border-2 border-[#0A0A0A] flex-shrink-0 transition-colors flex items-center gap-1 ${btnClass}">
+                            ${taskState.submitting && task.isFinal ? '<i data-lucide="loader-2" class="w-2.5 h-2.5 animate-spin"></i> ...' : (isDone ? 'DONE' : task.label)}
+                        </button>
+                    `;
+                }
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 flex-shrink-0 border-2 border-[#0A0A0A] flex items-center justify-center transition-colors ${indicatorBg}">
+                            ${indicatorContent}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-pixel text-[8px] md:text-[9px] leading-relaxed uppercase ${titleColor}">${task.title}</p>
+                            ${inputHtml}
+                        </div>
+                        ${btnHtml}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function updateTaskInput(id, key, val) {
+            taskState.inputValues[key] = val;
+        }
+
+        function handleExternalClick(id) {
+            if (isTaskUnlocked(id) && !taskState.completed[id]) {
+                taskState.completed[id] = true;
+                hideError();
+                renderTasks();
+            }
+        }
+
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            document.getElementById('errorText').innerText = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorBox').classList.add('hidden');
+        }
+
+        function handleInputSubmit(id) {
+            const task = TASKS.find(t => t.id === id);
+            const value = taskState.inputValues[task.key] ? taskState.inputValues[task.key].trim() : "";
+            
+            if (!value) {
+                showError("Please enter a value before submitting.");
+                return;
+            }
+            if (task.key === "commentLink" && !value.startsWith("http")) {
+                showError("Please enter a valid comment link (must start with https://).");
+                return;
+            }
+            if (task.key === "walletAddress" && value.length < 5) {
+                showError("Please enter a valid wallet address.");
+                return;
+            }
+            
+            hideError();
+
+            if (task.isFinal) {
+                if (SCRIPT_URL === "YOUR_DEPLOYED_URL_HERE") {
+                    showError("Google Script URL not configured. See script block for details.");
+                    return;
+                }
+                executeFinalSubmission();
+            } else {
+                taskState.completed[id] = true;
+                renderTasks();
+            }
+        }
+
+        function executeFinalSubmission() {
+            taskState.submitting = true;
+            renderTasks();
+
+            fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(taskState.inputValues)
+            })
+            .then(() => {
+                taskState.submitting = false;
+                taskState.completed[7] = true;
+                document.getElementById('lockNotice').classList.add('hidden');
+                
+                const sBox = document.getElementById('successBox');
+                document.getElementById('successText').innerText = "You have successfully joined the MOCHiHOOD Whitelist!";
+                sBox.classList.remove('hidden');
+                
+                renderTasks();
+            })
+            .catch(err => {
+                taskState.submitting = false;
+                showError("Network error. Please check your connection and try again.");
+                renderTasks();
+            });
+        }
+
+        const FAQS = [
+            { q: "What is MOCHiHOOD?", a: "MOCHiHOOD is a premium cute NFT collection of 10,000 unique magical fantasy characters built on the Robinhood blockchain, launching on OpenSea." },
+            { q: "When is the mint date?", a: "The mint goes live on 20 July 2026 at 13:00 UTC on OpenSea." },
+            { q: "What is the mint price?", a: "GTD Whitelist: 0.0003. FCFS: 0.0005 ETH. Public: 0.0001 ETH." },
+            { q: "How do I get on the Whitelist?", a: "Complete all 7 tasks in the Tasks section — follow us on X, like & repost the pinned post, comment your wallet address, and submit your details." },
+            { q: "What blockchain is MOCHiHOOD on?", a: "MOCHiHOOD is built on the Robinhood blockchain and will be listed on OpenSea." },
+            { q: "How many layers does each NFT have?", a: "Each MOCHiHOOD NFT is generated from 8 layers: Background, Body, Expression, Eyes, Accessories, Companion, Effects, and Special Traits." }
+        ];
+
+        let activeFaqIndex = null;
+
+        function renderFaq() {
+            const container = document.getElementById('faqContainer');
+            container.innerHTML = "";
+            
+            FAQS.forEach((faq, index) => {
+                const isOpen = activeFaqIndex === index;
+                const item = document.createElement('div');
+                item.className = "pixel-border bg-[#0A0A0A]";
+                
+                let answerHtml = "";
+                if (isOpen) {
+                    answerHtml = `
+                        <div class="px-4 pb-4 border-t-2 border-[#DFFF00]/10 pt-3">
+                            <p class="font-pixel-body text-white/70 text-xl leading-relaxed">${faq.a}</p>
+                        </div>
+                    `;
+                }
+
+                item.innerHTML = `
+                    <button onclick="toggleFaq(${index})" class="w-full flex items-center justify-between p-4 text-left focus:outline-none">
+                        <span class="font-pixel text-[#DFFF00] text-[9px] md:text-[10px] pr-4 leading-relaxed uppercase">${faq.q}</span>
+                        <i data-lucide="chevron-down" class="w-4.5 h-4.5 text-[#DFFF00] flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                    </button>
+                    ${answerHtml}
+                `;
+                container.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleFaq(index) {
+            activeFaqIndex = activeFaqIndex === index ? null : index;
+            renderFaq();
+        }
+
+        const MOCK_WALLETS = [
+            "0x7a3F...e9B2", "0x1c8D...4aF1", "0xbE52...d7C3", "0x9f1A...6b8E",
+            "0x3dC4...a2F9", "0x5e7B...1cD6", "0x8aE3...f4B7", "0x2fD1...c8A5",
+            "0x6b9C...3eF2", "0x4cA8...7dE1", "0xeF5D...9a3B", "0x0d2E...b6C4"
+        ];
+        
+        let feedMessages = [];
+
+        function initLiveFeed() {
+            const container = document.getElementById('liveFeedContainer');
+            
+            function addMessage() {
+                const wallet = MOCK_WALLETS[Math.floor(Math.random() * MOCK_WALLETS.length)];
+                const msg = `> Wallet ${wallet} joined the Hood ✓`;
+                feedMessages.unshift(msg);
+                if (feedMessages.length > 6) feedMessages.pop();
+                
+                container.innerHTML = "";
+                feedMessages.forEach((m, idx) => {
+                    const opacity = 1 - (idx * 0.15);
+                    const div = document.createElement('div');
+                    div.className = "font-pixel-body text-[#DFFF00]/70 text-base transition-opacity duration-300";
+                    div.style.opacity = opacity;
+                    div.innerText = m;
+                    container.appendChild(div);
+                });
+            }
+            
+            addMessage();
+            setInterval(addMessage, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCountdown();
+            initGallery();
+            initLayers();
+            initPricing();
+            initRoadmap();
+            renderTasks();
+            renderFaq();
+            initLiveFeed();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
